@@ -1,0 +1,264 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  return [
+    { params: { id: '1' } },
+    { params: { id: '2' } },
+    { params: { id: '3' } },
+  ];
+}
+
+interface Reading {
+  date: string;
+  systolic: number;
+  diastolic: number;
+  heartRate: number;
+  measurer: string;
+  note: string;
+}
+
+interface PatientSummary {
+  name: string;
+  localId: string;
+  barangay: string;
+  dateRange: string;
+  readings: Reading[];
+  visitNotes: string[];
+}
+
+const summaries: Record<string, PatientSummary> = {
+  '1': {
+    name: 'Juan dela Cruz',
+    localId: 'P-00142',
+    barangay: 'Barangay Mabolo',
+    dateRange: 'Set. 20 – Set. 28, 2026',
+    readings: [
+      { date: 'Set. 28, 2026', systolic: 145, diastolic: 92, heartRate: 82, measurer: 'Sarili', note: 'Medyo mainit ang panahon' },
+      { date: 'Set. 26, 2026', systolic: 138, diastolic: 88, heartRate: 79, measurer: 'Miyembro ng pamilya', note: '' },
+      { date: 'Set. 24, 2026', systolic: 142, diastolic: 90, heartRate: 80, measurer: 'Sarili', note: '' },
+      { date: 'Set. 22, 2026', systolic: 148, diastolic: 95, heartRate: 85, measurer: 'Sarili', note: 'Nahilo' },
+      { date: 'Set. 20, 2026', systolic: 136, diastolic: 87, heartRate: 77, measurer: 'Sarili', note: '' },
+    ],
+    visitNotes: [
+      'Set. 15, 2026 — Binalingan si Juan. Itinuloy ang gamot na Amlodipine 5mg.',
+    ],
+  },
+  '2': {
+    name: 'Rosario Reyes',
+    localId: 'P-00087',
+    barangay: 'Barangay Mabolo',
+    dateRange: 'Set. 23 – Set. 27, 2026',
+    readings: [
+      { date: 'Set. 27, 2026', systolic: 128, diastolic: 82, heartRate: 74, measurer: 'Sarili', note: '' },
+      { date: 'Set. 25, 2026', systolic: 130, diastolic: 84, heartRate: 76, measurer: 'Miyembro ng pamilya', note: '' },
+      { date: 'Set. 23, 2026', systolic: 125, diastolic: 80, heartRate: 72, measurer: 'Sarili', note: 'Mabuting araw' },
+    ],
+    visitNotes: [],
+  },
+  '3': {
+    name: 'Pedro Santos',
+    localId: 'P-00213',
+    barangay: 'Barangay Mabolo',
+    dateRange: 'Set. 21 – Set. 25, 2026',
+    readings: [
+      { date: 'Set. 25, 2026', systolic: 152, diastolic: 96, heartRate: 90, measurer: 'Sarili', note: 'Hindi kumain ng almusal' },
+      { date: 'Set. 23, 2026', systolic: 158, diastolic: 99, heartRate: 92, measurer: 'Manggagawang pangkalusugan', note: 'Mataas' },
+      { date: 'Set. 21, 2026', systolic: 149, diastolic: 94, heartRate: 88, measurer: 'Sarili', note: '' },
+    ],
+    visitNotes: [
+      'Set. 20, 2026 — Inirekomenda ang pagbabago ng diyeta at pagbabawas ng asin.',
+    ],
+  },
+};
+
+const { id } = Astro.params;
+const patient = summaries[id as string];
+
+const elevatedCount = patient.readings.filter(
+  (r) => r.systolic >= 140 || r.diastolic >= 90
+).length;
+const total = patient.readings.length;
+const trendSentence =
+  elevatedCount === 0
+    ? `Ang BP ay normal sa lahat ng ${total} readings.`
+    : elevatedCount === total
+      ? `Ang BP ay mataas sa lahat ng ${total} readings.`
+      : `Ang BP ay mataas sa ${elevatedCount} ng huling ${total} readings.`;
+---
+
+<BaseLayout title={`RHU Summary — ${patient.name}`} showBack backHref={`/bhw/patient/${id}`}>
+
+  <div style="display: flex; flex-direction: column; gap: 2rem;">
+
+    <!-- Identity header (hidden on print via .no-print-hide trick — stays for print) -->
+    <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+      <div style="font-size: 1rem; color: var(--color-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;">
+        RHU / YAKAP Summary
+      </div>
+      <h1 style="font-size: 1.75rem; font-weight: 900; color: var(--color-navy); margin: 0;">
+        {patient.name}
+      </h1>
+      <div style="font-size: 1rem; color: var(--color-muted);">
+        {patient.localId} · {patient.barangay}
+      </div>
+      <div style="font-size: 1rem; color: var(--color-muted);">
+        Saklaw ng Petsa: {patient.dateRange}
+      </div>
+    </div>
+
+    <!-- Trend sentence -->
+    <div
+      style={`
+        padding: 1rem 1.25rem;
+        border-radius: var(--radius-card);
+        border: 2px solid ${elevatedCount > 0 ? 'var(--color-red)' : '#16a34a'};
+        background: ${elevatedCount > 0 ? '#fef2f2' : '#f0fdf4'};
+        color: ${elevatedCount > 0 ? 'var(--color-red)' : '#15803d'};
+        font-weight: 700;
+        font-size: 1.05rem;
+      `}
+    >
+      📊 {trendSentence}
+    </div>
+
+    <!-- Last 5 readings table -->
+    <div>
+      <h2 style="font-size: 1.125rem; font-weight: 800; color: var(--color-navy); margin: 0 0 0.75rem;">
+        Huling {Math.min(patient.readings.length, 5)} Readings
+      </h2>
+      <div style="overflow-x: auto; border-radius: var(--radius-card); border: 2px solid var(--color-border);">
+        <table style="width: 100%; border-collapse: collapse; background: #fff; min-width: 400px;">
+          <thead>
+            <tr style="background: var(--color-navy); color: #fff;">
+              {['Petsa', 'Systolic', 'Diastolic', 'HR', 'Sinukat ni', 'Tala'].map((h) => (
+                <th style="padding: 0.6rem 0.75rem; text-align: left; font-size: 0.85rem; font-weight: 700; white-space: nowrap;">
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {patient.readings.slice(0, 5).map((r, i) => {
+              const isHigh = r.systolic >= 140 || r.diastolic >= 90;
+              return (
+                <tr style={`border-bottom: 1px solid var(--color-border); ${i % 2 === 1 ? 'background: #f9f9f9;' : ''}`}>
+                  <td style="padding: 0.65rem 0.75rem; font-size: 0.9rem; white-space: nowrap;">{r.date}</td>
+                  <td style={`padding: 0.65rem 0.75rem; font-weight: 900; color: ${isHigh ? 'var(--color-red)' : 'var(--color-navy)'};`}>
+                    {r.systolic}
+                  </td>
+                  <td style={`padding: 0.65rem 0.75rem; font-weight: 900; color: ${isHigh ? 'var(--color-red)' : 'var(--color-navy)'};`}>
+                    {r.diastolic}
+                  </td>
+                  <td style="padding: 0.65rem 0.75rem; font-size: 0.9rem;">{r.heartRate}</td>
+                  <td style="padding: 0.65rem 0.75rem; font-size: 0.85rem; color: var(--color-muted);">{r.measurer}</td>
+                  <td style="padding: 0.65rem 0.75rem; font-size: 0.85rem; color: var(--color-muted);">{r.note}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Visit notes -->
+    {patient.visitNotes.length > 0 && (
+      <div>
+        <h2 style="font-size: 1.125rem; font-weight: 800; color: var(--color-navy); margin: 0 0 0.75rem;">
+          Mga Visit Note ng BHW
+        </h2>
+        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+          {patient.visitNotes.map((n) => (
+            <div
+              style="
+                background: #fff; border: 2px solid var(--color-border);
+                border-radius: 12px; padding: 0.9rem 1rem;
+                font-size: 0.95rem;
+              "
+            >
+              {n}
+            </div>
+          ))}
+        </div>
+      </div>
+    )}
+
+    <!-- Export buttons (hidden on print) -->
+    <div class="no-print" style="display: flex; flex-direction: column; gap: 0.75rem;">
+      <button
+        id="exportCsvBtn"
+        style="
+          width: 100%; min-height: 56px; border-radius: 9999px;
+          background: var(--color-navy); color: #fff;
+          font-weight: 700; font-size: 1rem; border: none; cursor: pointer;
+        "
+      >
+        ⬇ I-export bilang CSV
+      </button>
+      <button
+        id="exportPbBtn"
+        style="
+          width: 100%; min-height: 56px; border-radius: 9999px;
+          background: #fff; color: var(--color-navy);
+          border: 2px solid var(--color-navy);
+          font-weight: 700; font-size: 1rem; cursor: pointer;
+        "
+      >
+        ⬇ I-export bilang Protobuf (Demo)
+      </button>
+    </div>
+
+    <!-- Print button -->
+    <button
+      class="no-print"
+      onclick="window.print()"
+      style="
+        width: 100%; min-height: 52px; border-radius: 9999px;
+        background: #fff; color: var(--color-muted);
+        border: 2px solid var(--color-border);
+        font-weight: 600; font-size: 1rem; cursor: pointer;
+      "
+    >
+      🖨 I-print
+    </button>
+
+  </div>
+</BaseLayout>
+
+<script define:vars={{ patientName: patient.name, patientId: patient.localId, readings: patient.readings }}>
+  // CSV export
+  document.getElementById('exportCsvBtn')?.addEventListener('click', () => {
+    const header = ['Petsa', 'Systolic', 'Diastolic', 'Heart Rate', 'Sinukat ni', 'Tala'];
+    const rows = readings.map((r) => [
+      r.date,
+      r.systolic,
+      r.diastolic,
+      r.heartRate,
+      r.measurer,
+      r.note || '',
+    ]);
+    const csv = [header, ...rows]
+      .map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `bpcare-${patientId}-readings.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Protobuf stub export (demo only — binary blob placeholder)
+  document.getElementById('exportPbBtn')?.addEventListener('click', () => {
+    const demoBytes = new Uint8Array([0x0a, 0x07, 0x62, 0x70, 0x63, 0x61, 0x72, 0x65, 0x00]);
+    const blob = new Blob([demoBytes], { type: 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `bpcare-${patientId}-readings-DEMO.pb`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+</script>

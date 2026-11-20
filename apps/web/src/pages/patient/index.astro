@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PatientReadingList from '../../components/PatientReadingList';
+---
+
+<BaseLayout title="Aking Rekord" showBack backHref="/">
+
+  <div style="display: flex; flex-direction: column; gap: 2rem;">
+
+    <!-- Patient header -->
+    <div style="padding: 1.5rem; background: var(--color-navy); border-radius: var(--radius-card); color: #fff;">
+      <div style="font-size: 0.9rem; opacity: 0.75; margin-bottom: 0.25rem; text-transform: uppercase; letter-spacing: 0.05em;">
+        Pasyente
+      </div>
+      <div style="font-size: 1.75rem; font-weight: 900;">
+        Juan dela Cruz
+      </div>
+      <div style="font-size: 0.95rem; opacity: 0.8; margin-top: 0.25rem;">
+        ID: P-00142 · Barangay Mabolo
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+      <a
+        href="/patient/add"
+        style="
+          display: flex; align-items: center; justify-content: center;
+          min-height: 64px; border-radius: 9999px;
+          background: var(--color-navy); color: #fff;
+          font-weight: 900; font-size: 1.25rem; text-decoration: none;
+          gap: 0.5rem;
+        "
+      >
+        ＋ Magdagdag ng Reading
+      </a>
+      <a
+        href="/patient/send"
+        style="
+          display: flex; align-items: center; justify-content: center;
+          min-height: 56px; border-radius: 9999px;
+          background: #fff; color: var(--color-navy);
+          border: 2px solid var(--color-navy);
+          font-weight: 700; font-size: 1.1rem; text-decoration: none;
+          gap: 0.5rem;
+        "
+      >
+        📤 Ipadala ang Rekord
+      </a>
+    </div>
+
+    <!-- Recent readings heading -->
+    <div>
+      <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--color-navy); margin: 0 0 1rem;">
+        Pinakabagong 3 Readings
+      </h2>
+      <PatientReadingList client:load />
+    </div>
+
+  </div>
+
+</BaseLayout>

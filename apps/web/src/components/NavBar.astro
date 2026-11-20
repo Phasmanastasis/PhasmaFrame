@@ -1,0 +1,33 @@
+---
+interface Props {
+  showBack?: boolean;
+  backHref?: string;
+}
+
+const { showBack = false, backHref = '/' } = Astro.props;
+---
+
+<nav
+  style="background: var(--color-navy);"
+  class="sticky top-0 z-50 w-full"
+>
+  <div class="mx-auto max-w-2xl px-4 flex items-center gap-3 h-14">
+    {showBack && (
+      <a
+        href={backHref}
+        style="color: #fff; min-width: 44px; min-height: 44px;"
+        class="flex items-center justify-center rounded-lg text-xl font-bold leading-none"
+        aria-label="Bumalik"
+      >
+        ←
+      </a>
+    )}
+    <a
+      href="/"
+      style="color: #fff; text-decoration: none;"
+      class="text-xl font-bold tracking-tight"
+    >
+      BPCare
+    </a>
+  </div>
+</nav>

@@ -19,10 +19,11 @@ entries.
 
 ## Architecture
 
-Single Android app with patient/caregiver and BHW workflows; offline local storage
-(Room/SQLite for a greenfield Kotlin app); repository/use-case layer; Protobuf
-encoder/decoder; peer-to-peer transport adapter. **Keep the current Kiro project stack if
-it already exists; do not replatform.**
+Single Expo / React Native Android app with patient/caregiver and BHW workflows; offline
+local storage through an Expo-compatible persistence layer; repository/use-case layer;
+Protobuf encoder/decoder; peer-to-peer transport adapter. Keep the existing Astro + React
+web frontend separate. Do not create a standalone Kotlin/Gradle Android application; use
+Gradle only as build machinery managed or required by Expo.
 
 ## Transport
 
@@ -69,6 +70,5 @@ future work.
 
 ## Site map
 
-Home / role choice → Patient list → Patient summary and history → Add reading or visit note
-→ Send record or Receive record → Transfer review and confirmation → Import receipt. The
-RHU-ready summary is available from Patient summary.
+See the screen-level [app sitemap](./app-sitemap.md) for routes, shared screens, and the
+patient/caregiver and BHW workflows.

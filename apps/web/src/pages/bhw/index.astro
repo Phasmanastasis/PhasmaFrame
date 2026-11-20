@@ -1,0 +1,137 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const patients = [
+  {
+    id: '1',
+    name: 'Juan dela Cruz',
+    lastReading: '145/92',
+    lastDate: 'Set. 28, 2026',
+    status: 'Bago',
+    readings: 12,
+  },
+  {
+    id: '2',
+    name: 'Rosario Reyes',
+    lastReading: '128/82',
+    lastDate: 'Set. 27, 2026',
+    status: 'Nasuri na',
+    readings: 8,
+  },
+  {
+    id: '3',
+    name: 'Pedro Santos',
+    lastReading: '152/96',
+    lastDate: 'Set. 25, 2026',
+    status: 'Bago',
+    readings: 5,
+  },
+];
+
+const stats = [
+  { label: 'Kabuuang Pasyente', value: '3' },
+  { label: 'Readings Ngayong Linggo', value: '7' },
+  { label: 'Pending Import', value: '2' },
+];
+---
+
+<BaseLayout title="BHW Dashboard" showBack backHref="/">
+
+  <div style="display: flex; flex-direction: column; gap: 2rem;">
+
+    <!-- Header -->
+    <div>
+      <h1 style="font-size: 1.75rem; font-weight: 900; color: var(--color-navy); margin: 0 0 0.25rem;">
+        BHW Dashboard
+      </h1>
+      <p style="color: var(--color-muted); margin: 0; font-size: 1rem;">
+        Barangay Mabolo · Health Station 3
+      </p>
+    </div>
+
+    <!-- Receive Record button -->
+    <a
+      href="/bhw/receive"
+      style="
+        display: flex; align-items: center; justify-content: center;
+        min-height: 64px; border-radius: 9999px;
+        background: var(--color-navy); color: #fff;
+        font-weight: 900; font-size: 1.25rem; text-decoration: none;
+        gap: 0.5rem;
+      "
+    >
+      📥 Tumanggap ng Rekord
+    </a>
+
+    <!-- Summary stats -->
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem;">
+      {stats.map((s) => (
+        <div
+          style="
+            background: #fff; border: 2px solid var(--color-border);
+            border-radius: var(--radius-card); padding: 1rem 0.75rem;
+            text-align: center;
+          "
+        >
+          <div style="font-size: 1.75rem; font-weight: 900; color: var(--color-navy); line-height: 1;">
+            {s.value}
+          </div>
+          <div style="font-size: 0.8rem; color: var(--color-muted); margin-top: 0.35rem; line-height: 1.3;">
+            {s.label}
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- Patient list -->
+    <div>
+      <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--color-navy); margin: 0 0 1rem;">
+        Listahan ng mga Pasyente
+      </h2>
+      <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+        {patients.map((p) => (
+          <a
+            href={`/bhw/patient/${p.id}`}
+            style="
+              display: flex; align-items: center; gap: 1rem;
+              background: #fff; border: 2px solid var(--color-border);
+              border-radius: var(--radius-card); padding: 1.1rem 1.25rem;
+              text-decoration: none; color: var(--color-text);
+            "
+          >
+            <!-- Name & date -->
+            <div style="flex: 1; min-width: 0;">
+              <div style="font-size: 1.1rem; font-weight: 800; color: var(--color-navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                {p.name}
+              </div>
+              <div style="font-size: 0.9rem; color: var(--color-muted); margin-top: 0.2rem;">
+                {p.lastDate} · {p.readings} readings
+              </div>
+            </div>
+            <!-- Last reading -->
+            <div style={`font-size: 1.2rem; font-weight: 900; color: ${
+              (() => {
+                const [sys, dia] = p.lastReading.split('/').map(Number);
+                return sys >= 140 || dia >= 90 ? 'var(--color-red)' : 'var(--color-navy)';
+              })()
+            }; flex-shrink: 0;`}>
+              {p.lastReading}
+            </div>
+            <!-- Status chip -->
+            <div style={`
+              padding: 0.25rem 0.75rem; border-radius: 9999px;
+              font-size: 0.8rem; font-weight: 700; flex-shrink: 0;
+              background: ${p.status === 'Bago' ? '#fef2f2' : '#f0fdf4'};
+              color: ${p.status === 'Bago' ? 'var(--color-red)' : '#15803d'};
+              border: 1.5px solid ${p.status === 'Bago' ? 'var(--color-red)' : '#16a34a'};
+            `}>
+              {p.status}
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+
+  </div>
+
+</BaseLayout>

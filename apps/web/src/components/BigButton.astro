@@ -1,0 +1,39 @@
+---
+interface Props {
+  variant?: 'primary' | 'secondary' | 'danger';
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  id?: string;
+  disabled?: boolean;
+}
+
+const { variant = 'primary', href, type = 'button', id, disabled = false } = Astro.props;
+
+const styles: Record<string, string> = {
+  primary: 'background: var(--color-navy); color: #fff; border: 2px solid var(--color-navy);',
+  secondary: 'background: #fff; color: var(--color-navy); border: 2px solid var(--color-navy);',
+  danger: 'background: var(--color-red); color: #fff; border: 2px solid var(--color-red);',
+};
+
+const base =
+  'w-full flex items-center justify-center gap-2 rounded-[9999px] font-semibold text-lg leading-none cursor-pointer no-underline transition-opacity';
+---
+
+{href ? (
+  <a
+    href={href}
+    style={`${styles[variant]} min-height: 56px; padding: 0 2rem; display: flex; align-items: center; justify-content: center; border-radius: 9999px; font-size: 1.125rem; font-weight: 700; text-decoration: none; width: 100%; gap: 0.5rem;`}
+    class={base}
+  >
+    <slot />
+  </a>
+) : (
+  <button
+    type={type}
+    id={id}
+    disabled={disabled}
+    style={`${styles[variant]} min-height: 56px; padding: 0 2rem; display: flex; align-items: center; justify-content: center; border-radius: 9999px; font-size: 1.125rem; font-weight: 700; width: 100%; gap: 0.5rem; ${disabled ? 'opacity: 0.5; cursor: not-allowed;' : ''}`}
+  >
+    <slot />
+  </button>
+)}

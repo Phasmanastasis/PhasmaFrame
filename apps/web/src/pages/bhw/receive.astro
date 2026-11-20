@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ReceiveFlow from '../../components/ReceiveFlow';
+---
+
+<BaseLayout title="Tumanggap ng Rekord" showBack backHref="/bhw">
+
+  <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+
+    <div>
+      <h1 style="font-size: 1.75rem; font-weight: 900; color: var(--color-navy); margin: 0 0 0.25rem;">
+        Tumanggap ng Rekord
+      </h1>
+      <p style="color: var(--color-muted); margin: 0; font-size: 1rem;">
+        Handa bang tumanggap ng blood pressure record mula sa pasyente.
+      </p>
+    </div>
+
+    <ReceiveFlow client:load />
+
+  </div>
+
+</BaseLayout>

@@ -19,6 +19,16 @@ how things work.** Keep the docs in sync with reality; they are the source of tr
 Use `just` as the single entry point (`just` lists all recipes). Recipes wrap the real
 `pnpm` scripts; don't duplicate commands.
 
+## Mobile app architecture
+
+- Build the Android mobile app with **Expo / React Native**.
+- Gradle is acceptable only as Expo-generated or Expo-required Android build machinery.
+  Do not scaffold or maintain a separate Kotlin/Gradle application, wrapper, modules, or
+  standalone Gradle task recipes. Add native Android code only for a documented Expo
+  integration requirement.
+- Keep the web app as React rendered through Astro, with Vite managed by Astro. Do not
+  replace it with a separate standalone Vite app.
+
 ## Deploy rule (Komodo) — binding
 
 Deploying is guarded by `.kiro/steering/komodo-deploy.md` (always on). In short: only the

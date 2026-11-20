@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SendFlow from '../../components/SendFlow';
+---
+
+<BaseLayout title="Ipadala ang Rekord" showBack backHref="/patient">
+
+  <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+
+    <div>
+      <h1 style="font-size: 1.75rem; font-weight: 900; color: var(--color-navy); margin: 0 0 0.25rem;">
+        Ipadala ang Rekord
+      </h1>
+      <p style="color: var(--color-muted); margin: 0; font-size: 1rem;">
+        Ipadala ang inyong blood pressure records sa inyong BHW.
+      </p>
+    </div>
+
+    <SendFlow client:load />
+
+  </div>
+
+</BaseLayout>

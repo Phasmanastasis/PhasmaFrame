@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AddReadingForm from '../../components/AddReadingForm';
+---
+
+<BaseLayout title="Magdagdag ng Reading" showBack backHref="/patient">
+
+  <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+
+    <div>
+      <h1 style="font-size: 1.75rem; font-weight: 900; color: var(--color-navy); margin: 0 0 0.25rem;">
+        Bagong Reading
+      </h1>
+      <p style="color: var(--color-muted); margin: 0; font-size: 1rem;">
+        Ilagay ang inyong blood pressure reading.
+      </p>
+    </div>
+
+    <AddReadingForm client:load />
+
+  </div>
+
+</BaseLayout>

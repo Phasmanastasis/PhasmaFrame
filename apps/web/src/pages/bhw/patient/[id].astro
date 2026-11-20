@@ -1,0 +1,161 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import VisitNoteForm from '../../../components/VisitNoteForm';
+
+export function getStaticPaths() {
+  return [
+    { params: { id: '1' } },
+    { params: { id: '2' } },
+    { params: { id: '3' } },
+  ];
+}
+
+interface Reading {
+  date: string;
+  systolic: number;
+  diastolic: number;
+  heartRate: number;
+  measurer: string;
+  recorder: string;
+  note: string;
+}
+
+interface Patient {
+  name: string;
+  localId: string;
+  barangay: string;
+  readings: Reading[];
+  visitNotes: { id: string; text: string; date: string }[];
+}
+
+const patients: Record<string, Patient> = {
+  '1': {
+    name: 'Juan dela Cruz',
+    localId: 'P-00142',
+    barangay: 'Barangay Mabolo',
+    readings: [
+      { date: 'Set. 28, 2026', systolic: 145, diastolic: 92, heartRate: 82, measurer: 'Sarili', recorder: 'Sarili', note: 'Medyo mainit ang panahon' },
+      { date: 'Set. 26, 2026', systolic: 138, diastolic: 88, heartRate: 79, measurer: 'Miyembro ng pamilya', recorder: 'Sarili', note: '' },
+      { date: 'Set. 24, 2026', systolic: 142, diastolic: 90, heartRate: 80, measurer: 'Sarili', recorder: 'Sarili', note: '' },
+      { date: 'Set. 22, 2026', systolic: 148, diastolic: 95, heartRate: 85, measurer: 'Sarili', recorder: 'Miyembro ng pamilya', note: 'Nahilo' },
+      { date: 'Set. 20, 2026', systolic: 136, diastolic: 87, heartRate: 77, measurer: 'Sarili', recorder: 'Sarili', note: '' },
+    ],
+    visitNotes: [
+      { id: 'n1', text: 'Binalingan si Juan. Itinuloy ang gamot na Amlodipine 5mg. Sineserbisyuhan bawat araw.', date: 'Set. 15, 2026' },
+    ],
+  },
+  '2': {
+    name: 'Rosario Reyes',
+    localId: 'P-00087',
+    barangay: 'Barangay Mabolo',
+    readings: [
+      { date: 'Set. 27, 2026', systolic: 128, diastolic: 82, heartRate: 74, measurer: 'Sarili', recorder: 'Sarili', note: '' },
+      { date: 'Set. 25, 2026', systolic: 130, diastolic: 84, heartRate: 76, measurer: 'Miyembro ng pamilya', recorder: 'Sarili', note: '' },
+      { date: 'Set. 23, 2026', systolic: 125, diastolic: 80, heartRate: 72, measurer: 'Sarili', recorder: 'Sarili', note: 'Mabuting araw' },
+    ],
+    visitNotes: [],
+  },
+  '3': {
+    name: 'Pedro Santos',
+    localId: 'P-00213',
+    barangay: 'Barangay Mabolo',
+    readings: [
+      { date: 'Set. 25, 2026', systolic: 152, diastolic: 96, heartRate: 90, measurer: 'Sarili', recorder: 'Sarili', note: 'Hindi kumain ng almusal' },
+      { date: 'Set. 23, 2026', systolic: 158, diastolic: 99, heartRate: 92, measurer: 'Manggagawang pangkalusugan', recorder: 'Sarili', note: 'Mataas' },
+      { date: 'Set. 21, 2026', systolic: 149, diastolic: 94, heartRate: 88, measurer: 'Sarili', recorder: 'Sarili', note: '' },
+    ],
+    visitNotes: [
+      { id: 'n2', text: 'Tinawagan si Pedro. Inirekomenda ang pagbabago ng diyeta. Tatawagin muli sa susunod na linggo.', date: 'Set. 20, 2026' },
+    ],
+  },
+};
+
+const { id } = Astro.params;
+const patient = patients[id as string];
+---
+
+<BaseLayout title={patient.name} showBack backHref="/bhw">
+
+  <div style="display: flex; flex-direction: column; gap: 2rem;">
+
+    <!-- Patient identity -->
+    <div style="background: var(--color-navy); color: #fff; border-radius: var(--radius-card); padding: 1.5rem;">
+      <div style="font-size: 0.85rem; opacity: 0.75; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">
+        Pasyente
+      </div>
+      <div style="font-size: 1.75rem; font-weight: 900;">{patient.name}</div>
+      <div style="font-size: 0.95rem; opacity: 0.8; margin-top: 0.25rem;">
+        {patient.localId} · {patient.barangay}
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div style="display: flex; gap: 0.75rem;">
+      <a
+        href={`/bhw/patient/${id}/summary`}
+        style="
+          flex: 1; display: flex; align-items: center; justify-content: center;
+          min-height: 52px; border-radius: 9999px; text-decoration: none;
+          background: #fff; color: var(--color-navy);
+          border: 2px solid var(--color-navy); font-weight: 700; font-size: 1rem;
+        "
+      >
+        📄 RHU Summary
+      </a>
+    </div>
+
+    <!-- Reading history table -->
+    <div>
+      <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--color-navy); margin: 0 0 1rem;">
+        Kasaysayan ng Readings
+      </h2>
+      <div style="overflow-x: auto; border-radius: var(--radius-card); border: 2px solid var(--color-border);">
+        <table style="width: 100%; border-collapse: collapse; background: #fff; min-width: 480px;">
+          <thead>
+            <tr style="background: var(--color-navy); color: #fff;">
+              {['Petsa', 'Sys', 'Dia', 'HR', 'Sinukat ni', 'Ni-record ni', 'Tala'].map((h) => (
+                <th style="padding: 0.75rem 0.75rem; text-align: left; font-size: 0.85rem; font-weight: 700; white-space: nowrap;">
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {patient.readings.map((r, i) => {
+              const isHigh = r.systolic >= 140 || r.diastolic >= 90;
+              return (
+                <tr style={`border-bottom: 1px solid var(--color-border); ${i % 2 === 1 ? 'background: #f9f9f9;' : ''}`}>
+                  <td style="padding: 0.75rem; font-size: 0.95rem; white-space: nowrap;">{r.date}</td>
+                  <td style={`padding: 0.75rem; font-weight: 900; font-size: 1.1rem; color: ${isHigh ? 'var(--color-red)' : 'var(--color-navy)'};`}>
+                    {r.systolic}
+                  </td>
+                  <td style={`padding: 0.75rem; font-weight: 900; font-size: 1.1rem; color: ${isHigh ? 'var(--color-red)' : 'var(--color-navy)'};`}>
+                    {r.diastolic}
+                  </td>
+                  <td style="padding: 0.75rem; font-size: 0.95rem;">{r.heartRate}</td>
+                  <td style="padding: 0.75rem; font-size: 0.9rem; color: var(--color-muted);">{r.measurer}</td>
+                  <td style="padding: 0.75rem; font-size: 0.9rem; color: var(--color-muted);">{r.recorder}</td>
+                  <td style="padding: 0.75rem; font-size: 0.9rem; color: var(--color-muted);">{r.note}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Visit notes -->
+    <div>
+      <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--color-navy); margin: 0 0 1rem;">
+        Mga Visit Note
+      </h2>
+      <VisitNoteForm
+        client:load
+        patientId={id as string}
+        initialNotes={patient.visitNotes}
+      />
+    </div>
+
+  </div>
+
+</BaseLayout>
