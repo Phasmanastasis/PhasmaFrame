@@ -188,7 +188,7 @@ export default function SendFlow() {
         style={{
           display: 'block', width: '100%', minHeight: '56px', borderRadius: '9999px',
           background: 'var(--color-navy)', color: '#fff', fontWeight: 800, fontSize: '1.125rem',
-          textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center',
+          textDecoration: 'none', alignItems: 'center', justifyContent: 'center',
         }}
       >
         Bumalik sa Aking Rekord
